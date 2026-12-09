@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Accès Client & Gestion — Application Autonome</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --admin-bg: #fef2f2;
+      --admin-text: #991b1b;
+      --consumer-bg: #ecfdf5;
+      --consumer-text: #065f46;
+      --border: #e2e8f0;
+      --radius: 12px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .badge-admin { background: var(--admin-bg); color: var(--admin-text); }
+    .badge-consumer { background: var(--consumer-bg); color: var(--consumer-text); }
+    .badge-guest { background: #f1f5f9; color: #334155; }
+
+    .container {
+      max-width: 1120px;
+      margin: 24px auto;
+      padding: 0 20px 48px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    h1, h2, h3 { margin-bottom: 10px; }
+    h2 { font-size: 1.15rem; }
+    p.muted { color: var(--muted); font-size: 0.92rem; margin-bottom: 14px; }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.94rem;
+      background: #fff;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(29, 78, 216, 0.25);
+      border-color: var(--primary);
+    }
+
+    button {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #e2e8f0; color: #0f172a; }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; }
+
+    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    th { background: var(--surface-alt); font-weight: 600; color: #334155; }
+
+    .link-box {
+      background: var(--surface-alt);
+      border: 1px dashed #94a3b8;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      word-break: break-all;
+      margin: 8px 0 12px;
+    }
+
+    .alert {
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .alert-info { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; }
+    .alert-success { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .alert-warn { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+
+    .hidden { display: none !important; }
+
+    .kv-list { list-style: none; }
+    .kv-list li {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.92rem;
+    }
+    .kv-list li:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span>Portail Accès &amp; Comptes</span>
+      <span id="currentRoleBadge" class="badge badge-guest">Non connecté</span>
+    </div>
+    <div class="row-actions">
+      <button id="btnResetClean" class="btn-secondary btn-sm" title="Efface la session active et réinitialise le contexte">
+        Nouvelle session propre
+      </button>
+      <button id="btnLogout" class="btn-danger btn-sm hidden">Déconnexion</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="statusBanner" class="alert alert-info">
+      Chaque lien consommateur porte un jeton unique (<code>?consumerToken=...</code>) qui force l'ouverture du compte consommateur et remplace toute session précédente (y compris une session administrateur).
+    </div>
+
+    <!-- VUE 1 : CONNEXION MANUELLE (ADMIN OU CONSOMMATEUR) -->
+    <section id="loginSection" class="grid-2">
+      <div class="card">
+        <h2>Connexion par identifiants</h2>
+        <p class="muted">Connectez-vous avec un compte administrateur ou un compte consommateur créé.</p>
+        <form id="manualLoginForm">
+          <label for="loginUsername">Identifiant ou e-mail</label>
+          <input id="loginUsername" type="text" required placeholder="ex. admin ou client.marie" />
+
+          <label for="loginPassword">Mot de passe / Code d'accès</label>
+          <input id="loginPassword" type="password" required placeholder="••••••••" />
+
+          <button type="submit" class="btn-primary">Se connecter</button>
+        </form>
+        <hr style="margin: 18px 0; border: none; border-top: 1px solid var(--border);" />
+        <p class="muted" style="margin-bottom: 8px;">Compte administrateur par défaut (démonstration locale) :</p>
+        <p style="font-size: 0.85rem;">Identifiant : <code>admin</code> &nbsp;|&nbsp; Mot de passe : <code>admin123</code></p>
+      </div>
+
+      <div class="card">
+        <h2>Comment fonctionne le lien consommateur ?</h2>
+        <p class="muted">
+          Le problème fréquent survient lorsqu'un lien n'identifie pas explicitement le consommateur ou qu'une session administrateur reste active dans le navigateur.
+        </p>
+        <ul style="padding-left: 18px; font-size: 0.9rem; color: #334155;">
+          <li style="margin-bottom: 8px;">Chaque consommateur reçoit un lien contenant son propre <code>consumerToken</code> (et <code>role=consumer</code>).</li>
+          <li style="margin-bottom: 8px;">À l'ouverture du lien, l'application vérifie le jeton consommateur <strong>avant</strong> toute session existante et remplace la session en cours.</li>
+          <li>L'accès administrateur n'est jamais attribué automatiquement via un lien consommateur.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- VUE 2 : ESPACE ADMINISTRATEUR (CRÉATION DES ACCÈS & LIENS CONSOMMATEUR) -->
+    <section id="adminSection" class="hidden">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Créer un accès consommateur</h2>
+          <p class="muted">Générez un compte dédié et son lien direct de connexion pour l'ordinateur du consommateur.</p>
+          <form id="createConsumerForm">
+            <label for="consumerName">Nom complet du consommateur</label>
+            <input id="consumerName" type="text" required placeholder="ex. Koffi Jean" />
+
+            <label for="consumerUsername">Identifiant unique</label>
+            <input id="consumerUsername" type="text" required placeholder="ex. koffi.jean" />
+
+            <label for="consumerCode">Code / Mot de passe d'accès</label>
+            <input id="consumerCode" type="text" required placeholder="ex. CONSO-2026" />
+
+            <label for="consumerNotes">Périmètre / Note d'accès</label>
+            <input id="consumerNotes" type="text" placeholder="ex. Accès dossier client #402" />
+
+            <button type="submit" class="btn-primary">Créer le compte et générer le lien</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Dernier lien généré</h2>
+          <p class="muted">Envoyez ce lien exact au consommateur. Il ouvre directement son espace consommateur.</p>
+          <div id="latestLinkOutput" class="link-box">Aucun lien généré pour le moment.</div>
+          <div class="row-actions">
+            <button id="btnCopyLatestLink" class="btn-secondary btn-sm" disabled>Copier le lien</button>
+            <button id="btnTestLatestLink" class="btn-primary btn-sm" disabled>Tester l'ouverture du lien</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Comptes consommateurs enregistrés</h2>
+        <p class="muted">Vérifiez que l'identifiant, le statut et le lien correspondent bien au consommateur concerné.</p>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Nom</th>
+                <th>Identifiant</th>
+                <th>Jeton (`token`)</th>
+                <th>Statut</th>
+                <th>Lien direct &amp; actions</th>
+              </tr>
+            </thead>
+            <tbody id="consumersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VUE 3 : ESPACE CONSOMMATEUR -->
+    <section id="consumerSection" class="hidden">
+      <div class="card">
+        <div class="row-actions" style="justify-content: space-between; margin-bottom: 12px;">
+          <div>
+            <h2>Espace Consommateur</h2>
+            <p class="muted" style="margin-bottom: 0;">Session isolée : vous êtes connecté uniquement avec vos accès consommateur.</p>
+          </div>
+          <span class="badge badge-consumer">Rôle : Consommateur</span>
+        </div>
+
+        <ul class="kv-list">
+          <li><strong>Nom :</strong> <span id="cViewName">—</span></li>
+          <li><strong>Identifiant :</strong> <span id="cViewUsername">—</span></li>
+          <li><strong>Rôle actif :</strong> <span id="cViewRole">consumer</span></li>
+          <li><strong>Jeton utilisé :</strong> <code id="cViewToken">—</code></li>
+          <li><strong>Note / Périmètre :</strong> <span id="cViewNotes">—</span></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEYS = {
+      consumers: "app_portal_consumers_v1",
+      session: "app_portal_active_session_v1"
+    };
+
+    const ADMIN_ACCOUNT = {
+      id: "admin-001",
+      name: "Administrateur Système",
+      username: "admin",
+      password: "admin123",
+      role: "admin"
+    };
+
+    function generateToken(username) {
+      const clean = (username || "user").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const rand = Math.random().toString(36).substring(2, 8);
+      return `c_${clean}_${rand}`;
+    }
+
+    function loadConsumers() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.consumers);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      const defaults = [
+        {
+          id: "cons-demo-1",
+          name: "Client Démo",
+          username: "client.demo",
+          password: "demo123",
+          role: "consumer",
+          token: "c_clientdemo_demo01",
+          active: true,
+          notes: "Compte consommateur de test"
+        }
+      ];
+      saveConsumers(defaults);
+      return defaults;
+    }
+
+    function saveConsumers(list) {
+      localStorage.setItem(STORAGE_KEYS.consumers, JSON.stringify(list));
+    }
+
+    function getSession() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.session);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function setSession(sessionObj) {
+      // Écrase systématiquement toute session précédente pour éviter qu'un accès admin ne reste actif
+      localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(sessionObj));
+    }
+
+    function clearSession() {
+      localStorage.removeItem(STORAGE_KEYS.session);
+    }
+
+    function buildConsumerLink(token) {
+      const url = new URL(window.location.href);
+      url.search = "";
+      url.searchParams.set("role", "consumer");
+      url.searchParams.set("consumerToken", token);
+      return url.toString();
+    }
+
+    function showBanner(message, type = "info") {
+      const el = document.getElementById("statusBanner");
+      el.className = `alert alert-${type}`;
+      el.innerHTML = message;
+    }
+
+    function processConsumerLinkIfPresent() {
+      const params = new URLSearchParams(window.location.search);
+      const token = params.get("consumerToken");
+      const requestedRole = params.get("role");
+
+      if (!token && requestedRole !== "consumer") {
+        return false;
+      }
+
+      // Sécurité : un lien consommateur ne peut jamais ouvrir un compte administrateur
+      const consumers = loadConsumers();
+      const matched = consumers.find(c => c.token === token && c.active !== false);
+
+      // On réinitialise d'abord toute session antérieure (notamment admin)
+      clearSession();
+
+      if (matched) {
+        setSession({
+          id: matched.id,
+          name: matched.name,
+          username: matched.username,
+          role: "consumer",
+          token: matched.token,
+          notes: matched.notes || "Accès consommateur actif",
+          loginVia: "consumer-link",
+          at: new Date().toISOString()
+        });
+        showBanner(
+          `Connexion consommateur réussie pour <strong>${escapeHtml(matched.name)}</strong> (<code>${escapeHtml(matched.username)}</code>). Les accès administrateur ont été ignorés/remplacés.`,
+          "success"
+        );
+        return true;
+      }
+
+      showBanner(
+        `Lien consommateur invalide ou désactivé (jeton : <code>${escapeHtml(token || "absent")}</code>). Aucun accès administrateur n'a été ouvert.`,
+        "warn"
+      );
+      return true;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderConsumersTable() {
+      const tbody = document.getElementById("consumersTableBody");
+      const consumers = loadConsumers();
+      tbody.innerHTML = "";
+
+      consumers.forEach((c) => {
+        const link = buildConsumerLink(c.token);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(c.name)}</strong></td>
+          <td><code>${escapeHtml(c.username)}</code></td>
+          <td><code>${escapeHtml(c.token)}</code></td>
+          <td>${c.active !== false ? '<span class="badge badge-consumer">Actif</span>' : '<span class="badge badge-admin">Inactif</span>'}</td>
+          <td>
+            <div class="row-actions">
+              <button type="button" class="btn-secondary btn-sm" onclick="copyText('${escapeHtml(link)}')">Copier lien</button>
+              <button type="button" class="btn-primary btn-sm" onclick="openLinkInPage('${escapeHtml(link)}')">Ouvrir lien</button>
+              <button type="button" class="btn-danger btn-sm" onclick="toggleConsumer('${escapeHtml(c.id)}')">${c.active !== false ? "Désactiver" : "Activer"}</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    window.copyText = function(text) {
+      navigator.clipboard?.writeText(text).then(() => {
+        showBanner("Lien consommateur copié dans le presse-papiers.", "success");
+      }).catch(() => {
+        showBanner(`Copiez ce lien : <code>${escapeHtml(text)}</code>`, "info");
+      });
+    };
+
+    window.openLinkInPage = function(url) {
+      window.location.href = url;
+    };
+
+    window.toggleConsumer = function(id) {
+      const list = loadConsumers().map(item => {
+        if (item.id === id) {
+          return { ...item, active: item.active === false ? true : false };
+        }
+        return item;
+      });
+      saveConsumers(list);
+      renderConsumersTable();
+    };
+
+    function renderUI() {
+      const session = getSession();
+      const badge = document.getElementById("currentRoleBadge");
+      const btnLogout = document.getElementById("btnLogout");
+      const loginSection = document.getElementById("loginSection");
+      const adminSection = document.getElementById("adminSection");
+      const consumerSection = document.getElementById("consumerSection");
+
+      loginSection.classList.add("hidden");
+      adminSection.classList.add("hidden");
+      consumerSection.classList.add("hidden");
+      btnLogout.classList.add("hidden");
+
+      if (!session) {
+        badge.className = "badge badge-guest";
+        badge.textContent = "Non connecté";
+        return loginSection.classList.remove("hidden");
+      }
+
+      btnLogout.classList.remove("hidden");
+
+      if (session.role === "admin") {
+        badge.className = "badge badge-admin";
+        badge.textContent = `Admin : ${session.username}`;
+        adminSection.classList.remove("hidden");
+        renderConsumersTable();
+      } else {
+        badge.className = "badge badge-consumer";
+        badge.textContent = `Consommateur : ${session.username}`;
+        consumerSection.classList.remove("hidden");
+        document.getElementById("cViewName").textContent = session.name || "—";
+        document.getElementById("cViewUsername").textContent = session.username || "—";
+        document.getElementById("cViewRole").textContent = session.role;
+        document.getElementById("cViewToken").textContent = session.token || "—";
+        document.getElementById("cViewNotes").textContent = session.notes || "—";
+      }
+    }
+
+    document.getElementById("manualLoginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const username = document.getElementById("loginUsername").value.trim();
+      const password = document.getElementById("loginPassword").value;
+
+      if (username === ADMIN_ACCOUNT.username && password === ADMIN_ACCOUNT.password) {
+        setSession({
+          id: ADMIN_ACCOUNT.id,
+          name: ADMIN_ACCOUNT.name,
+          username: ADMIN_ACCOUNT.username,
+          role: "admin",
+          loginVia: "manual-form",
+          at: new Date().toISOString()
+        });
+        showBanner("Connexion administrateur active.", "info");
+        renderUI();
+        return;
+      }
+
+      const consumers = loadConsumers();
+      const found = consumers.find(
+        c => c.username.toLowerCase() === username.toLowerCase() && c.password === password
+      );
+
+      if (!found) {
+        showBanner("Identifiant ou mot de passe consommateur incorrect.", "warn");
+        return;
+      }
+
+      if (found.active === false) {
+        showBanner("Ce compte consommateur est désactivé.", "warn");
+        return;
+      }
+
+      setSession({
+        id: found.id,
+        name: found.name,
+        username: found.username,
+        role: "consumer",
+        token: found.token,
+        notes: found.notes || "Accès consommateur actif",
+        loginVia: "manual-form",
+        at: new Date().toISOString()
+      });
+      showBanner(`Connexion réussie avec le compte consommateur <strong>${escapeHtml(found.username)}</strong>.`, "success");
+      renderUI();
+    });
+
+    document.getElementById("createConsumerForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("consumerName").value.trim();
+      const username = document.getElementById("consumerUsername").value.trim();
+      const password = document.getElementById("consumerCode").value;
+      const notes = document.getElementById("consumerNotes").value.trim();
+
+      const consumers = loadConsumers();
+      const token = generateToken(username);
+      const newConsumer = {
+        id: `cons-${Date.now()}`,
+        name,
+        username,
+        password,
+        role: "consumer",
+        token,
+        active: true,
+        notes
+      };
+
+      consumers.unshift(newConsumer);
+      saveConsumers(consumers);
+
+      const link = buildConsumerLink(token);
+      const outBox = document.getElementById("latestLinkOutput");
+      outBox.textContent = link;
+
+      const btnCopy = document.getElementById("btnCopyLatestLink");
+      const btnTest = document.getElementById("btnTestLatestLink");
+      btnCopy.disabled = false;
+      btnTest.disabled = false;
+      btnCopy.onclick = () => window.copyText(link);
+      btnTest.onclick = () => window.openLinkInPage(link);
+
+      e.target.reset();
+      renderConsumersTable();
+      showBanner(`Compte consommateur <strong>${escapeHtml(username)}</strong> créé avec son lien dédié.`, "success");
+    });
+
+    document.getElementById("btnLogout").addEventListener("click", () => {
+      clearSession();
+      if (window.location.search) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+      showBanner("Vous êtes déconnecté.", "info");
+      renderUI();
+    });
+
+    document.getElementById("btnResetClean").addEventListener("click", () => {
+      clearSession();
+      if (window.location.search) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+      showBanner("Session nettoyée : aucune ancienne session administrateur ou consommateur ne reste active.", "info");
+      renderUI();
+    });
+
+    // Initialisation : traitement prioritaire du lien consommateur avant l'affichage
+    processConsumerLinkIfPresent();
+    renderUI();
+  </script>
+</body>
+</html>
